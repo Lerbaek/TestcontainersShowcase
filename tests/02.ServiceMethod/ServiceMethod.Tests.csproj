@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="AwesomeAssertions" />
+    <ProjectReference Include="..\Showcase.Support\Showcase.Support.csproj" />
+    <ProjectReference Include="..\..\src\BookCatalogue\BookCatalogue.csproj" />
+  </ItemGroup>
+</Project>

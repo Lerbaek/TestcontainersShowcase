@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <ProjectReference Include="..\Showcase.Support\Showcase.Support.csproj" />
+    <ProjectReference Include="..\..\src\BookCatalogue\BookCatalogue.csproj" />
+  </ItemGroup>
+</Project>

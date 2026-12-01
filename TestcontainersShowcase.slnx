@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src\BookCatalogue\BookCatalogue.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests\Showcase.Support\Showcase.Support.csproj" />
+    <Project Path="tests\01.ContainerBasics\ContainerBasics.Tests.csproj" />
+    <Project Path="tests\02.ServiceMethod\ServiceMethod.Tests.csproj" />
+    <Project Path="tests\03.HttpService\HttpService.Tests.csproj" />
+    <Project Path="tests\04.EndToEnd\EndToEnd.Tests.csproj" />
+  </Folder>
+</Solution>

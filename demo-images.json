@@ -1,0 +1,11 @@
+{
+  "defaultProfile": "public",
+  "profiles": {
+    "public": {
+      "sqlServer": "mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04",
+      "ryuk": "testcontainers/ryuk:0.14.0",
+      "dotnetSdk": "mcr.microsoft.com/dotnet/sdk:10.0",
+      "aspNetRuntime": "mcr.microsoft.com/dotnet/aspnet:10.0"
+    }
+  }
+}

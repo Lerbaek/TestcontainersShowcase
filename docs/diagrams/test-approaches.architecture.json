@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Four Testcontainers approaches (proposed)",
+    "output": "test-approaches.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "viewBox": [1380, 900],
+    "legend": {
+      "entries": {
+        "external": { "label": "Test code" },
+        "backend": { "label": "Application under test" },
+        "database": { "label": "SQL Server container" }
+      }
+    }
+  },
+  "components": [
+    { "id": "direct-test", "type": "external", "label": "01 Direct SQL", "sublabel": "xUnit + SqlClient", "pos": [80, 90], "size": [240, 80] },
+    { "id": "direct-sql", "type": "database", "label": "SQL Server", "sublabel": "Empty or selected seed", "tag": "Fresh per case", "pos": [1050, 90], "size": [240, 80] },
+    { "id": "method-test", "type": "external", "label": "02 Service method", "sublabel": "xUnit", "pos": [80, 280], "size": [240, 80] },
+    { "id": "catalogue-store", "type": "backend", "label": "BookStore", "sublabel": "Real SqlClient queries", "pos": [550, 280], "size": [240, 80] },
+    { "id": "method-sql", "type": "database", "label": "SQL Server", "sublabel": "Seed once; read-only tests", "tag": "Shared per class", "pos": [1050, 280], "size": [240, 80] },
+    { "id": "http-test", "type": "external", "label": "03 HTTP service", "sublabel": "xUnit + HttpClient", "pos": [80, 470], "size": [240, 80] },
+    { "id": "inprocess-api", "type": "backend", "label": "ASP.NET Core API", "sublabel": "WebApplicationFactory", "tag": "In process", "pos": [550, 470], "size": [240, 80] },
+    { "id": "http-sql", "type": "database", "label": "SQL Server", "sublabel": "Seed once; read-only tests", "tag": "Shared per class", "pos": [1050, 470], "size": [240, 80] },
+    { "id": "endtoend-test", "type": "external", "label": "04 End to end", "sublabel": "xUnit + HttpClient", "pos": [80, 660], "size": [240, 80] },
+    { "id": "container-api", "type": "backend", "label": "ASP.NET Core API", "sublabel": "Same application image", "tag": "Container", "pos": [550, 660], "size": [240, 80] },
+    { "id": "endtoend-sql", "type": "database", "label": "SQL Server", "sublabel": "One write/read scenario", "tag": "Fresh fixture", "pos": [1050, 660], "size": [240, 80] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Test process on host", "wraps": ["direct-test"], "pad": 22 },
+    { "kind": "region", "label": "Docker", "wraps": ["direct-sql"], "pad": 22 },
+    { "kind": "region", "label": "Test process on host", "wraps": ["method-test", "catalogue-store"], "pad": 22 },
+    { "kind": "region", "label": "Docker", "wraps": ["method-sql"], "pad": 22 },
+    { "kind": "region", "label": "Test process on host", "wraps": ["http-test", "inprocess-api"], "pad": 22 },
+    { "kind": "region", "label": "Docker", "wraps": ["http-sql"], "pad": 22 },
+    { "kind": "region", "label": "Test process on host", "wraps": ["endtoend-test"], "pad": 22 },
+    { "kind": "region", "label": "Docker network", "wraps": ["container-api", "endtoend-sql"], "pad": 22 }
+  ],
+  "connections": [
+    { "id": "direct-query", "from": "direct-test", "to": "direct-sql", "label": "SqlClient / SQL", "variant": "emphasis" },
+    { "id": "method-call", "from": "method-test", "to": "catalogue-store", "label": "Method call", "variant": "emphasis" },
+    { "id": "method-query", "from": "catalogue-store", "to": "method-sql", "label": "SQL / mapped port" },
+    { "id": "inprocess-http", "from": "http-test", "to": "inprocess-api", "label": "HTTP / TestServer", "variant": "emphasis" },
+    { "id": "inprocess-query", "from": "inprocess-api", "to": "http-sql", "label": "SQL / mapped port" },
+    { "id": "network-http", "from": "endtoend-test", "to": "container-api", "label": "HTTP / mapped port", "variant": "emphasis" },
+    { "id": "network-query", "from": "container-api", "to": "endtoend-sql", "label": "SQL / sqlserver:1433" },
+    { "id": "verify-persisted-row", "from": "endtoend-test", "to": "endtoend-sql", "label": "Verify row / host SQL port", "variant": "dashed", "fromSide": "bottom", "toSide": "bottom" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Fresh state, without resets",
+      "items": [
+        "01 owns a new SQL container per case; choose empty or seeded state.",
+        "04 owns an API + SQL pair for its single write/read scenario."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Share only when safe",
+      "items": [
+        "02 and 03 share SQL within their class because their tests only read.",
+        "All containers are disposed; no cross-run reuse. The API includes BookStore."
+      ]
+    }
+  ]
+}
